@@ -69,3 +69,6 @@ urls.py  →  views/vault_api.py (get_payment_cards, process_payment_card)
 - `bi.py` reads `settings.BI_ENVIRONMENT`/`BI_BUSINESS_UNIT` at import time — the host must define
   them or module import fails.
 - Card tokens in `docs/vault_docs.md` examples are PayU sandbox samples, not secrets.
+- The customer address sent to PayU on add-card comes from `django_utils.api.client_ip.get_client_ip`: the host's
+  `REST_FRAMEWORK["NUM_PROXIES"]` and `CLIENT_IP_*` settings decide it. When that value is not a single valid address
+  (DRF with `NUM_PROXIES` unset returns the whole `X-Forwarded-For` value), `REMOTE_ADDR` is sent instead.
