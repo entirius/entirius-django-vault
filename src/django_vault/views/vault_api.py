@@ -46,7 +46,7 @@ def process_payment_card(request, channel_idx: str, payment_method_code: str, *a
             logger.error("ChannelPayment does not exist.")
             raise NotFound("4003")
         customer_vault = CustomerPaymentVault.objects.filter(
-            customer__user__email=customer.email, channel_for_payment__channel__idx=channel_idx
+            customer=customer, channel_for_payment__channel__idx=channel_idx
         ).first()
         first_transaction_id = uuid.uuid4()
         if customer_vault is None and create_customer:

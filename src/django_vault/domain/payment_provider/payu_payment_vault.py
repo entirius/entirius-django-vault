@@ -2,15 +2,28 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import ipaddress
 import logging
 from dataclasses import asdict
 
+from django_utils.api.client_ip import get_client_ip
 from payu_sdk import PayU
 
 from django_vault.domain.dto.card import Card
 
 logger = logging.getLogger(__name__)
 logger_process = logging.getLogger("process")
+
+
+def _customer_ip(request) -> str:
+    """One valid address: the shared helper's value, else ``REMOTE_ADDR`` (DRF with ``NUM_PROXIES`` unset returns
+    the whole ``X-Forwarded-For`` value)."""
+    ip = get_client_ip(request)
+    try:
+        ipaddress.ip_address(ip)
+    except ValueError:
+        return request.META["REMOTE_ADDR"]
+    return ip
 
 
 class PayUPaymentProvider:
@@ -51,14 +64,6 @@ class PayUPaymentProvider:
         self.payu.use_sandbox(self.get_use_sandbox_setting())
         self.payu.authorize()
 
-    def get_client_ip(self):
-        x_forwarded_for = self.request.META.get("HTTP_X_FORWARDED_FOR")
-        if x_forwarded_for:
-            ip = x_forwarded_for.split(",")[0]
-        else:
-            ip = self.request.META.get("REMOTE_ADDR")
-        return ip
-
     def get_card_list(self):
         self.process_authorization()
         payments_method = self.payu.get_payment()
@@ -68,10 +73,9 @@ class PayUPaymentProvider:
             card_list.append(asdict(Card.Schema().load(card)))
         return card_list
 
-    def add_card(self, token):
+    def add_card(self, token: str) -> bool:
         self.process_authorization()
-        ip = self.get_client_ip()
-        return self.payu.add_card(token, ip, self.first_transaction_id)
+        return self.payu.add_card(token, _customer_ip(self.request), self.first_transaction_id)
 
     def delete_card(self, token):
         self.process_authorization()
