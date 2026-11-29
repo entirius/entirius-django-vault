@@ -1,6 +1,6 @@
 [project]
 name = "entirius-django-vault"
-version = "3.0.0"
+version = "3.0.1"
 description = "Payment card vault for Entirius: tokenized PayU customer cards behind a key-protected REST API"
 keywords = ["django", "payments", "card-vault", "payu", "ecommerce", "entirius"]
 classifiers = [
@@ -25,7 +25,7 @@ dependencies = [
     "marshmallow>=3.19",
     "marshmallow-dataclass>=8.5",
     "entirius-django-accounts>=5.0.0",
-    "entirius-django-utils>=2.0.0",
+    "entirius-django-utils>=2.4.2",
     "entirius-py-bievents>=2.0.0",
     "entirius-py-payu-sdk>=2.0.0",
     "entirius-py-process-logger>=2.0.0",
