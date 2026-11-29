@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The app is listed in the module registry: its AppConfig sets `is_volkanos = True`, so django-munin's
+  `GET /api/munin/v2/` reports it under the key `vault`. Before, the registry left it out although it was installed.
+  Its label there and in the Django admin is "Payment Vault" (was "Django_Vault").
 - Card lookups go through the customer: `payment_card/<code>/` (list, add, delete) resolves the vault by the
   customer FK, the same way `payment_card/` already did, instead of by the customer's e-mail address.
 - The provider receives the client address resolved by the shared helper

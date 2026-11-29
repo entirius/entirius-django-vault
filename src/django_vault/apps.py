@@ -8,3 +8,5 @@ from django.apps import AppConfig
 class DjangoVaultConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "django_vault"
+    verbose_name = "Payment Vault"
+    is_volkanos = True
